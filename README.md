@@ -61,12 +61,21 @@ TypeScript projects:
 
 `cd` into any repo that has `.fleet/config.json`, then:
 
+Paste your user story directly into the prompt:
+
 ```bash
-claude "implement ADO work item #1234"
+claude "implement this story:
+
+As a user I want to reset my password so that I can regain access.
+
+Acceptance criteria:
+- Reset link sent to registered email
+- Link expires after 1 hour
+- Old password invalidated on reset"
 ```
 
 The agent will:
-1. Read the work item (`read_work_item`) — title, description, acceptance criteria
+1. Parse the pasted story — title, description, acceptance criteria
 2. Explore the codebase using `contextPaths` as a head start
 3. **Ask you to approve the implementation plan** before writing any code
 4. Create the branch, implement the fix, run lint then tests (up to 3 retries)

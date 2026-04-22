@@ -90,9 +90,9 @@ All fields are required. `branchPattern` tokens: `{type}` (feat/fix/chore/refact
 | Variable | Required by | Purpose |
 |---|---|---|
 | `GITHUB_TOKEN` | `fleet-github` | Authenticating `gh` CLI calls |
-| `ADO_ORGANIZATION` | `fleet-azure-devops` | ADO org slug (from `dev.azure.com/{org}`) |
-| `ADO_PROJECT` | `fleet-azure-devops` | ADO project name |
-| `ADO_PAT` | `fleet-azure-devops` | Personal Access Token with Work Items (read) scope |
+| `ADO_ORGANIZATION` | `fleet-azure-devops` (disabled) | ADO org slug (from `dev.azure.com/{org}`) |
+| `ADO_PROJECT` | `fleet-azure-devops` (disabled) | ADO project name |
+| `ADO_PAT` | `fleet-azure-devops` (disabled) | Personal Access Token with Work Items (read) scope |
 
 Set in shell profile (`.bashrc`, `.zshrc`) or injected via MCP config. Never committed to disk.
 
@@ -100,11 +100,13 @@ Set in shell profile (`.bashrc`, `.zshrc`) or injected via MCP config. Never com
 
 ## Workflow: user story → reviewed PR
 
+The workflow is triggered by pasting a user story directly into the prompt:
+
 ```
-You: claude "implement ADO work item #1234"
+You: claude "implement this story: <paste story text>"
   │
   ▼
-1. read_work_item(1234)  — fetch title, description, acceptance criteria from Azure DevOps
+1. Parse story          — title, description, acceptance criteria from pasted text
 2. Explore codebase     — Claude native + contextPaths from .fleet/config.json
 3. [PLAN GATE] AskUserQuestion: "Here's my plan — proceed, adjust, or cancel?"
   │
