@@ -1,0 +1,11 @@
+{
+  "repos": [
+    {
+      "name": "mcp-fleet",
+      "path": ".",
+      "description": "Agentic developer fleet — MCP servers for Claude Code and GitHub Copilot",
+      "stack": ["typescript"],
+      "fleetEnabled": true
+    }
+  ]
+}

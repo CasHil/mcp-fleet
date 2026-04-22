@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "fleet-github": {
+      "command": "npx",
+      "args": ["tsx", "packages/github/src/index.ts"],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "fleet-shell-runner": {
+      "command": "npx",
+      "args": ["tsx", "packages/shell-runner/src/index.ts"]
+    },
+    "fleet-browser-qa": {
+      "command": "npx",
+      "args": ["tsx", "packages/browser-qa/src/index.ts"]
+    }
+  }
+}

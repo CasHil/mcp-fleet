@@ -1,0 +1,22 @@
+{
+  "servers": {
+    "fleet-github": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "packages/github/src/index.ts"],
+      "env": {
+        "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+      }
+    },
+    "fleet-shell-runner": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "packages/shell-runner/src/index.ts"]
+    },
+    "fleet-browser-qa": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "packages/browser-qa/src/index.ts"]
+    }
+  }
+}
