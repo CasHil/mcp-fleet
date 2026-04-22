@@ -11,6 +11,15 @@
       "command": "npx",
       "args": ["tsx", "packages/shell-runner/src/index.ts"]
     },
+    "fleet-azure-devops": {
+      "command": "npx",
+      "args": ["tsx", "packages/azure-devops/src/index.ts"],
+      "env": {
+        "ADO_ORGANIZATION": "${ADO_ORGANIZATION}",
+        "ADO_PROJECT": "${ADO_PROJECT}",
+        "ADO_PAT": "${ADO_PAT}"
+      }
+    },
     "fleet-browser-qa": {
       "command": "npx",
       "args": ["tsx", "packages/browser-qa/src/index.ts"]

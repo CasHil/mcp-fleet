@@ -89,36 +89,44 @@ All fields are required. `branchPattern` tokens: `{type}` (feat/fix/chore/refact
 
 | Variable | Required by | Purpose |
 |---|---|---|
-| `GITHUB_TOKEN` | `github` server | Authenticating `gh` CLI calls |
+| `GITHUB_TOKEN` | `fleet-github` | Authenticating `gh` CLI calls |
+| `ADO_ORGANIZATION` | `fleet-azure-devops` | ADO org slug (from `dev.azure.com/{org}`) |
+| `ADO_PROJECT` | `fleet-azure-devops` | ADO project name |
+| `ADO_PAT` | `fleet-azure-devops` | Personal Access Token with Work Items (read) scope |
 
 Set in shell profile (`.bashrc`, `.zshrc`) or injected via MCP config. Never committed to disk.
 
 ---
 
-## Workflow: issue → PR
+## Workflow: user story → reviewed PR
 
 ```
-You: claude "fix issue #42"
+You: claude "implement ADO work item #1234"
   │
   ▼
-1. Read issue from GitHub (gh CLI)
-2. Explore codebase (Claude native + contextPaths)
+1. read_work_item(1234)  — fetch title, description, acceptance criteria from Azure DevOps
+2. Explore codebase     — Claude native + contextPaths from .fleet/config.json
 3. [PLAN GATE] AskUserQuestion: "Here's my plan — proceed, adjust, or cancel?"
   │
   ▼
-4. Implement code changes
-5. Run testCommand (up to 3 retries on failure)
+4. create_branch(type, issue_number, short_description)
+5. Implement code changes (Claude native file editing)
+6. run_lint()           — fail fast on style issues before running full suite
+7. run_tests()          — up to 3 retries; surface failure with summary if exhausted
   │
-  └─ exhausted? → surface failure, wait for guidance
+  └─ exhausted? → AskUserQuestion: "Tests failed — retry, get guidance, or abandon?"
   │
   PASS
   │
   ▼
-6. [PR GATE] AskUserQuestion: "Ready to open PR — proceed, review diff first, or cancel?"
+8. git_commit(message)  — stage all + commit with Conventional Commits message
+9. push_branch()        — push to remote origin
+10. [PR GATE] AskUserQuestion: "Ready to open PR — proceed, review diff first, or cancel?"
   │
   ▼
-7. Create branch (branchPattern), commit (Conventional Commits), open PR
-   PR description: auto-generated summary + link to issue + screenshots if QA ran
+11. open_pr(title, body, base)  — body includes ADO work item URL + change summary
+12. get_pr_diff(pr_number)      — read the diff for automated review
+13. submit_pr_review(pr_number, body, event)  — post review findings as COMMENT
 ```
 
 ---
@@ -127,17 +135,15 @@ You: claude "fix issue #42"
 
 1. Migrate `gh` CLI → `@modelcontextprotocol/server-github` for structured data + Copilot Chat compatibility
 2. Add macro tools (`run_fix_issue_workflow`) wrapping full chain for Copilot Chat single-turn use
-3. Add Azure DevOps MCP server: read work items, link PRs back to work items
-4. Add event-driven triggers (GitHub webhooks) once prompt-driven is reliable
-5. Build workspace indexer MCP server for cross-repo symbol/dependency awareness
-6. Automated PR review workflow
-7. QA with screenshots workflow (browser-qa server, Playwright)
-8. Pre-refinement workflow (Azure DevOps work item → acceptance criteria)
-9. Dependency updates workflow
-10. Repo cloning for hands-off repo selection (no `cd` required)
-11. Turborepo if packages grow past 5 and build coordination becomes painful
-12. Enterprise secret management guidance for `GITHUB_TOKEN`
-13. IntelliJ Copilot MCP support (currently trailing VS Code — monitor for updates)
+3. Add event-driven triggers (GitHub webhooks) once prompt-driven is reliable
+4. Build workspace indexer MCP server for cross-repo symbol/dependency awareness
+5. QA with screenshots workflow (browser-qa server, Playwright)
+6. Pre-refinement workflow (Azure DevOps work item → acceptance criteria draft)
+7. Dependency updates workflow
+8. Repo cloning for hands-off repo selection (no `cd` required)
+9. Turborepo if packages grow past 5 and build coordination becomes painful
+10. Enterprise secret management guidance for `ADO_PAT` and `GITHUB_TOKEN`
+11. IntelliJ Copilot MCP support (currently trailing VS Code — monitor for updates)
 
 ---
 

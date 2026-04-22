@@ -8,6 +8,7 @@
     "build": "npm run build --workspaces --if-present",
     "dev:github": "npx tsx packages/github/src/index.ts",
     "dev:shell-runner": "npx tsx packages/shell-runner/src/index.ts",
+    "dev:azure-devops": "npx tsx packages/azure-devops/src/index.ts",
     "dev:browser-qa": "npx tsx packages/browser-qa/src/index.ts"
   },
   "devDependencies": {

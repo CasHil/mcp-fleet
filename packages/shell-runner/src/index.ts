@@ -102,5 +102,26 @@ server.tool(
   }
 );
 
+server.tool(
+  'git_commit',
+  'Stage all changes and create a git commit. Call this after tests pass, before push_branch.',
+  {
+    message: z.string().describe('Commit message following Conventional Commits (e.g. "feat(auth): add JWT refresh")'),
+  },
+  async ({ message }) => {
+    const stage = spawnSync('git', ['add', '-A'], { encoding: 'utf-8', cwd: process.cwd() });
+    if ((stage.status ?? 1) !== 0) {
+      return { content: [{ type: 'text', text: `Error staging files: ${stage.stderr}` }], isError: true };
+    }
+
+    const commit = spawnSync('git', ['commit', '-m', message], { encoding: 'utf-8', cwd: process.cwd() });
+    if ((commit.status ?? 1) !== 0) {
+      return { content: [{ type: 'text', text: `Error committing: ${commit.stderr}` }], isError: true };
+    }
+
+    return { content: [{ type: 'text', text: commit.stdout.trim() }] };
+  }
+);
+
 const transport = new StdioServerTransport();
 await server.connect(transport);
